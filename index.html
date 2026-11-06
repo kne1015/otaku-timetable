@@ -558,7 +558,6 @@
             td.innerHTML = `
               <div class="w-full h-full rounded-lg p-1 text-center flex flex-col items-center justify-center relative shadow-xs group border border-black/5" 
                    style="background-color: ${course.color}; color: ${course.textColor}; min-height: ${cellState.rowspan * 40}px;">
-                <button onclick="toggleEnroll('${course.id}')" class="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-white flex items-center justify-center text-[8px] opacity-80 hover:opacity-100 transition shadow-xs cursor-pointer" title="과목 취소">✕</button>
                 <div class="font-bold text-[10px] sm:text-[11px] leading-tight break-keep px-1">${course.name}</div>
                 <div class="text-[8px] sm:text-[9px] opacity-85 mt-0.5">${course.professor}</div>
               </div>
