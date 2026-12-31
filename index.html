@@ -144,6 +144,18 @@
     padding:5px 12px;font-size:12px;font-weight:600;white-space:nowrap;
   }
   .tab.active{background:var(--navy);color:var(--navy-fg);border-color:var(--navy);}
+  .direct-box{border:1px solid var(--border);background:var(--muted);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
+  .direct-box .direct-title{font-size:12px;font-weight:700;color:var(--navy);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;}
+  .direct-box .direct-title span{font-size:11px;font-weight:400;color:var(--muted-fg);}
+  .direct-box .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+  .direct-box input[type="text"], .direct-box select{
+    font-family:inherit;font-size:12.5px;color:var(--navy);background:var(--card);
+    border:1px solid var(--border);border-radius:6px;padding:7px 10px;outline:none;
+  }
+  .direct-box input[type="text"]:focus, .direct-box input:focus, .direct-box select:focus{border-color:var(--navy);}
+  .direct-box #custom-name{flex:1 1 200px;min-width:150px;}
+  .direct-box #custom-prof{flex:1 1 120px;min-width:100px;}
+  .direct-box .tilde{font-size:12px;color:var(--muted-fg);}
 
   /* ───── COURSE TABLE ───── */
   .table-scroll{max-height:520px;overflow:auto;}
@@ -276,6 +288,7 @@
   }
   .site-foot .line{height:1px;background:var(--border);margin-bottom:12px;}
   .site-foot b{color:var(--navy);font-weight:600;}
+  .site-foot .disclaimer{display:inline-block;margin:10px 0 0;padding:3px 8px;background:var(--muted);font-size:11px;color:var(--muted-fg);}
 
   /* ───── MOBILE ───── */
   @media (max-width:640px){
@@ -403,6 +416,60 @@
           <button class="tab" data-f="서브컬쳐굿즈대학">서브컬쳐굿즈대학</button>
           <button class="tab" data-f="기타">직접 입력</button>
         </div>
+        <div class="direct-box" id="direct-box">
+          <div class="direct-title">직접 입력 과목 추가 <span>목록에 없는 과목은 여기서 직접 입력해 수강신청할 수 있습니다.</span></div>
+          <div class="row">
+            <input type="text" id="custom-name" maxlength="40" placeholder="교과목명 (필수)">
+            <input type="text" id="custom-prof" maxlength="20" placeholder="담당교수">
+            <select id="custom-div">
+              <option value="전공핵심">전공핵심</option>
+              <option value="전공심화">전공심화</option>
+              <option value="전공필수">전공필수</option>
+              <option value="전공실습">전공실습</option>
+              <option value="교양선택">교양선택</option>
+            </select>
+            <select id="custom-credits">
+              <option value="1">1학점</option>
+              <option value="2">2학점</option>
+              <option value="3" selected>3학점</option>
+              <option value="4">4학점</option>
+            </select>
+          </div>
+          <div class="row">
+            <select id="custom-day">
+              <option value="">요일 없음</option>
+              <option value="월">월</option>
+              <option value="화">화</option>
+              <option value="수">수</option>
+              <option value="목">목</option>
+              <option value="금">금</option>
+            </select>
+            <select id="custom-start" aria-label="시작 시간">
+              <option value="9">09:00</option>
+              <option value="10">10:00</option>
+              <option value="11">11:00</option>
+              <option value="12">12:00</option>
+              <option value="13">13:00</option>
+              <option value="14">14:00</option>
+              <option value="15">15:00</option>
+              <option value="16">16:00</option>
+              <option value="17">17:00</option>
+            </select>
+            <span class="tilde">~</span>
+            <select id="custom-end" aria-label="종료 시간">
+              <option value="10">10:00</option>
+              <option value="11">11:00</option>
+              <option value="12">12:00</option>
+              <option value="13">13:00</option>
+              <option value="14">14:00</option>
+              <option value="15">15:00</option>
+              <option value="16">16:00</option>
+              <option value="17">17:00</option>
+              <option value="18">18:00</option>
+            </select>
+            <button class="btn primary" type="button" onclick="addCustom()">추가</button>
+          </div>
+        </div>
       </div>
 
       <div class="table-scroll">
@@ -518,6 +585,8 @@
   <div class="line"></div>
   <b>오타쿠대학교 학사정보시스템</b> — Veritas in Otaku, 세상의 모든 덕질이 학문이 되는 곳<br>
   본 화면은 오타쿠대학교 학생 여러분의 수강신청을 돕기 위한 자체 제작 페이지입니다. 정식 학사행정 문의는 오타쿠대학교 공식 계정(@otaku.univ)으로 연락해 주세요.
+  <br>
+  <span class="disclaimer">본 사이트는 가상의 서브컬처 학술 캠퍼스 프로젝트입니다.</span>
 </footer>
 
 <div id="toast"></div>
@@ -605,7 +674,7 @@ function renderCatalog(){
     if (taken) tr.className = 'is-taken';
     tr.innerHTML = `
       <td class="code">${c.code}-${c.section}</td>
-      <td class="cname">${c.name}<small>${c.faculty}</small></td>
+      <td class="cname">${c.name}<small>${c.faculty === '기타' ? '직접 입력' : c.faculty}</small></td>
       <td data-label="분반">${c.section}</td>
       <td data-label="이수구분"><span class="div-badge">${c.div}</span></td>
       <td class="ceil" data-label="학점">${c.credits}</td>
@@ -630,6 +699,39 @@ function renderCatalog(){
 
   $('count-label').textContent = `총 ${shown}개`;
   $('foot-note').textContent = `표시 과목 : ${shown}개 / 전체 ${COURSES.length}개`;
+}
+
+/* ───────────── 직접 입력 과목 ───────────── */
+function cleanText(v){ return (v || '').replace(/[<>&"`]/g, '').replace(/\s+/g, ' ').trim(); }
+function padNum(n, len){ return String(n).padStart(len, '0'); }
+
+function addCustom(){
+  const name = cleanText($('custom-name').value);
+  if (!name){ toast('교과목명을 입력해 주세요.', true); $('custom-name').focus(); return; }
+  const prof = cleanText($('custom-prof').value) || '미입력';
+  const div = $('custom-div').value;
+  const credits = parseInt($('custom-credits').value, 10);
+  const day = $('custom-day').value;
+  const s = parseInt($('custom-start').value, 10);
+  const e = parseInt($('custom-end').value, 10);
+  if (day && e <= s){ toast('종료 시간은 시작 시간보다 늦어야 합니다.', true); return; }
+
+  const slots = day ? [{ d: day, s, e }] : [];
+  const time = day ? `${day} ${padNum(s,2)}:00~${padNum(e,2)}:00` : '시간 미정';
+  const n = COURSES.filter(c => c.faculty === '기타').length + 1;
+  const idx = COURSES.length;
+  COURSES.push({
+    code: 'USR' + padNum(n, 3), section: '01', faculty: '기타', name, prof, div, credits,
+    cap: 99, enrolled: 0, time, slots, bg: '#eef2f7', fg: '#0b192c'
+  });
+
+  $('custom-name').value = '';
+  $('custom-prof').value = '';
+  currentTab = '기타';
+  document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.f === '기타'));
+  $('faculty-select').value = '기타';
+  renderCatalog();
+  openApply(idx);
 }
 
 /* ───────────── 수강신청 ───────────── */
