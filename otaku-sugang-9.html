@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수강신청 | 오타쿠대학교 학사정보시스템</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --navy:#0b192c;
+    --navy-2:#14263e;
+    --navy-fg:#f5f8fc;
+    --bg:#f6f8fb;
+    --card:#ffffff;
+    --border:#dbe2ec;
+    --muted:#eef2f7;
+    --muted-fg:#55617a;
+    --accent:#e6f4fb;
+    --accent-2:#cfe6f5;
+    --destructive:#c0392b;
+    --ok:#1c6b48;
+    --radius:10px;
+    --font-sans:"Noto Sans KR", "Pretendard", -apple-system, BlinkMacSystemFont, sysystem-ui, sans-serif;
+    --font-serif:"Noto Serif KR", "Noto Sans KR", serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--navy);
+    font-family:var(--font-sans);
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;}
+  a{color:inherit;text-decoration:none;}
+
+  /* ───── HEADER ───── */
+  .topbar{
+    background:var(--navy);
+    color:var(--navy-fg);
+    padding:0 20px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;
+    min-height:64px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;padding:10px 0;}
+  .emblem{width:40px;height:40px;flex:0 0 auto;display:block;}
+  .brand-text{display:flex;flex-direction:column;line-height:1.25;}
+  .brand-text strong{font-size:15px;font-weight:700;letter-spacing:-.2px;}
+  .brand-text span{font-size:10.5px;letter-spacing:.14em;color:rgba(245,248,252,.6);}
+  .userbox{
+    display:flex;align-items:center;gap:14px;
+    font-size:12px;color:rgba(245,248,252,.78);
+    padding:8px 0;
+  }
+  .userbox b{color:var(--navy-fg);font-weight:600;}
+  .userbox button{
+    background:transparent;color:rgba(245,248,252,.7);
+    border:1px solid rgba(245,248,252,.25);
+    border-radius:6px;padding:4px 9px;font-size:11px;
+  }
+  .userbox button:hover{background:rgba(245,248,252,.1);}
+
+  /* ───── NOTICE BAR ───── */
+  .notice{
+    background:var(--accent);
+    border-bottom:1px solid var(--accent-2);
+    color:var(--navy);
+    font-size:12px;
+    padding:9px 20px;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .notice .tag{
+    flex:0 0 auto;font-size:10.5px;font-weight:700;
+    border:1px solid var(--navy);border-radius:4px;
+    padding:1px 6px;line-height:1.4;
+  }
+  .notice p{margin:0;}
+
+  /* ───── NAV ───── */
+  .menu{
+    background:var(--card);
+    border-bottom:1px solid var(--border);
+    display:flex;gap:2px;padding:0 20px;
+    overflow-x:auto;
+  }
+  .menu a{
+    padding:12px 16px;font-size:13px;font-weight:600;color:var(--muted-fg);
+    border-bottom:2px solid transparent;white-space:nowrap;
+  }
+  .menu a.active{color:var(--navy);border-bottom-color:var(--navy);}
+  .menu a:hover{color:var(--navy);}
+
+  /* ───── LAYOUT ───── */
+  .wrap{max-width:1220px;margin:0 auto;padding:18px 20px 48px;}
+  .layout{
+    display:grid;
+    grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+    gap:16px;align-items:start;
+  }
+  @media (max-width:980px){.layout{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .panel + .panel{margin-top:16px;}
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:13px 16px;border-bottom:1px solid var(--border);
+    background:var(--bg);
+  }
+  .panel-head h2{
+    margin:0;font-size:14.5px;font-weight:700;letter-spacing:-.2px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .panel-head h2::before{
+    content:"";display:inline-block;width:3px;height:14px;background:var(--navy);border-radius:1px;
+  }
+  .panel-head .sub{font-size:11.5px;color:var(--muted-fg);font-weight:400;}
+
+  /* ───── SEARCH / FILTER ───── */
+  .filters{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:10px;}
+  .filters .row{display:flex;gap:8px;flex-wrap:wrap;}
+  .filters input[type="text"], .filters select{
+    font-family:inherit;font-size:12.5px;color:var(--navy);
+    background:var(--card);border:1px solid var(--border);border-radius:6px;
+    padding:7px 10px;outline:none;
+  }
+  .filters input[type="text"]{flex:1 1 170px;min-width:130px;}
+  .filters select{flex:0 1 190px;}
+  .filters input:focus,.filters select:focus{border-color:var(--navy);}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}
+  .tab{
+    flex:0 0 auto;background:var(--muted);color:var(--muted-fg);
+    border:1px solid var(--border);border-radius:999px;
+    padding:5px 12px;font-size:12px;font-weight:600;white-space:nowrap;
+  }
+  .tab.active{background:var(--navy);color:var(--navy-fg);border-color:var(--navy);}
+
+  /* ───── COURSE TABLE ───── */
+  .table-scroll{max-height:520px;overflow:auto;}
+  table.data{width:100%;border-collapse:collapse;font-size:12.5px;min-width:780px;table-layout:fixed;}
+  table.data th{
+    position:sticky;top:0;z-index:1;
+    background:var(--muted);color:var(--navy);
+    font-size:11.5px;font-weight:700;
+    padding:9px 8px;border-bottom:1px solid var(--border);
+    text-align:left;white-space:nowrap;
+  }
+  table.data td{padding:9px 8px;border-bottom:1px solid var(--border);vertical-align:middle;word-break:keep-all;}
+  table.data tbody tr:hover{background:#f9fbfd;}
+  table.data tbody tr.is-taken{background:#f2f8f5;}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--muted-fg);white-space:nowrap;}
+  .cname{font-weight:600;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;min-width:170px;}
+  .cname small{display:block;font-size:11px;color:var(--muted-fg);font-weight:400;margin-top:2px;}
+  .ctime{font-size:11.5px;color:var(--muted-fg);line-height:1.45;word-break:keep-all;}
+  .ceil{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .seat{font-weight:700;}
+  .seat.full{color:var(--destructive);}
+  .div-badge{
+    display:inline-block;font-size:10.5px;font-weight:700;
+    border:1px solid var(--border);border-radius:4px;padding:1px 5px;
+    color:var(--navy);background:var(--bg);white-space:nowrap;
+  }
+  .btn-apply{
+    border:1px solid var(--navy);background:var(--card);color:var(--navy);
+    border-radius:5px;padding:5px 10px;font-size:11.5px;font-weight:700;white-space:nowrap;
+  }
+  .btn-apply:hover{background:var(--navy);color:var(--navy-fg);}
+  .btn-apply.done{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .btn-apply.dead{border-color:var(--border);color:#9aa6b6;cursor:not-allowed;}
+  .empty-row td{padding:28px 8px;text-align:center;color:var(--muted-fg);font-size:12.5px;}
+  .table-foot{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:10px 16px;font-size:11.5px;color:var(--muted-fg);background:var(--bg);
+    border-top:1px solid var(--border);
+  }
+
+  /* ───── STUDENT INFO ───── */
+  .who{padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;}
+  .who label{flex:1 1 130px;font-size:11.5px;color:var(--muted-fg);display:flex;flex-direction:column;gap:4px;}
+  .who input{
+    font-family:inherit;font-size:12.5px;color:var(--navy);
+    border:1px solid var(--border);border-radius:6px;padding:7px 9px;background:var(--card);
+  }
+  .who input:focus{outline:none;border-color:var(--navy);}
+
+  /* ───── BASKET ───── */
+  .credit-sum{
+    padding:12px 16px;border-bottom:1px solid var(--border);
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  }
+  .credit-sum .big{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;}
+  .credit-sum .big span{font-size:12px;font-weight:600;color:var(--muted-fg);}
+  .credit-sum .hint{font-size:11.5px;color:var(--muted-fg);}
+  .basket-list{list-style:none;margin:0;padding:0;max-height:210px;overflow:auto;}
+  .basket-list li{
+    padding:10px 16px;border-bottom:1px solid var(--border);
+    display:flex;justify-content:space-between;gap:10px;align-items:center;
+  }
+  .basket-list li:last-child{border-bottom:none;}
+  .basket-list .bn{font-weight:600;font-size:12.5px;line-height:1.35;}
+  .basket-list .bm{font-size:11px;color:var(--muted-fg);margin-top:2px;}
+  .basket-list button{
+    flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--destructive);
+    border-radius:5px;padding:4px 8px;font-size:11px;font-weight:600;
+  }
+  .basket-list button:hover{background:#fdf3f1;border-color:#e7c4be;}
+  .basket-empty{padding:26px 16px;text-align:center;color:var(--muted-fg);font-size:12.5px;}
+  .basket-actions{
+    padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);background:var(--bg);
+  }
+  .btn{
+    font-size:12.5px;font-weight:700;border-radius:6px;padding:9px 12px;border:1px solid var(--border);
+    background:var(--card);color:var(--navy);
+  }
+  .btn:hover{background:var(--muted);}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:var(--navy-fg);}
+  .btn.primary:hover{background:var(--navy-2);}
+  .btn.grow{flex:1 1 100%;}
+
+  /* ───── TIMETABLE ───── */
+  #capture{padding:18px 16px 14px;background:var(--card);}
+  .tt-head{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:10px;
+    padding-bottom:10px;border-bottom:1.5px solid var(--navy);margin-bottom:10px;
+  }
+  .tt-head .t1{font-family:var(--font-serif);font-size:16px;font-weight:900;letter-spacing:-.4px;}
+  .tt-head .t2{font-size:9.5px;letter-spacing:.16em;color:var(--muted-fg);margin-top:1px;}
+  .tt-head .whoami{text-align:right;font-size:11.5px;line-height:1.45;}
+  .tt-head .whoami b{font-weight:700;}
+  .tt-table{width:100%;border-collapse:collapse;table-layout:fixed;}
+  .tt-table th,.tt-table td{border:1px solid var(--border);text-align:center;vertical-align:middle;padding:0;}
+  .tt-table th{
+    height:32px;background:var(--navy);color:var(--navy-fg);
+    font-size:11.5px;font-weight:600;letter-spacing:.04em;
+  }
+  .tt-table th:first-child{width:46px;}
+  .tt-table td{height:36px;}
+  .tt-table td.time{
+    background:var(--muted);color:var(--muted-fg);font-size:10px;font-weight:600;
+    font-variant-numeric:tabular-nums;
+  }
+  .tt-cell{padding:2px;}
+  .block{
+    border-radius:5px;padding:5px 4px;height:100%;width:100%;
+    display:flex;flex-direction:column;justify-content:center;gap:2px;
+    border:1px solid rgba(11,25,44,.16);overflow:hidden;
+  }
+  .block b{font-size:11px;font-weight:700;line-height:1.25;letter-spacing:-.2px;}
+  .block span{font-size:9.5px;opacity:.85;line-height:1.2;}
+  .block.short{padding:2px;}
+  .block.short b{font-size:10px;line-height:1.15;}
+  .block.short span{display:none;}
+  .tt-foot{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    margin-top:10px;padding-top:8px;border-top:1px solid var(--border);
+    font-size:10px;color:var(--muted-fg);letter-spacing:.03em;
+  }
+  .tt-foot .stamp{
+    font-family:var(--font-serif);font-weight:700;color:var(--navy);font-size:10.5px;letter-spacing:.02em;
+  }
+
+  /* ───── FOOTER ───── */
+  .site-foot{
+    max-width:1220px;margin:0 auto;padding:0 20px 40px;
+    font-size:11.5px;color:var(--muted-fg);line-height:1.7;
+  }
+  .site-foot .line{height:1px;background:var(--border);margin-bottom:12px;}
+  .site-foot b{color:var(--navy);font-weight:600;}
+
+  /* ───── MOBILE ───── */
+  @media (max-width:640px){
+    .table-scroll{max-height:none;overflow:visible;}
+    table.data{min-width:0;width:100%;}
+    table.data thead{display:none;}
+    table.data, table.data tbody, table.data tr, table.data td{display:block;width:auto;}
+    table.data tr{border-bottom:1px solid var(--border);padding:12px 14px;}
+    table.data tbody tr:hover{background:transparent;}
+    table.data tr.is-taken{background:#f2f8f5;}
+    table.data td{border:none;padding:2px 0;text-align:left;}
+    table.data td[data-label]::before{
+      content:attr(data-label);display:inline-block;min-width:58px;
+      color:var(--muted-fg);font-size:11px;font-weight:600;margin-right:4px;
+    }
+    table.data td.cname{padding:0 0 5px;}
+    table.data td.cname::before{display:none;}
+    .cname{font-size:15px;line-height:1.35;}
+    .cname small{font-size:11px;}
+    table.data td.code{padding-bottom:6px;}
+    table.data td.code::before{display:none;}
+    table.data td.ceil{text-align:left;}
+    table.data td.act{padding-top:8px;}
+    table.data td.act::before{display:none;}
+    .btn-apply{width:100%;padding:9px;font-size:12.5px;}
+    .empty-row td{padding:24px 8px;}
+    .tt-table td{height:34px;}
+    .block{padding:3px 2px;}
+    .block b{font-size:9.5px;line-height:1.2;}
+    .block span{display:none;}
+    .tt-head .t1{font-size:14px;}
+  }
+
+  /* ───── TOAST / MODAL ───── */
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);
+    background:var(--navy);color:var(--navy-fg);
+    font-size:12.5px;padding:11px 16px;border-radius:8px;
+    box-shadow:0 10px 30px rgba(11,25,44,.25);
+    opacity:0;pointer-events:none;transition:all .22s ease;z-index:60;
+    max-width:calc(100vw - 32px);
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0);}
+  #toast.err{background:var(--destructive);}
+
+  .overlay{
+    position:fixed;inset:0;background:rgba(11,25,44,.42);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:70;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:var(--card);border-radius:12px;width:100%;max-width:380px;
+    border:1px solid var(--border);overflow:hidden;
+    box-shadow:0 20px 60px rgba(11,25,44,.28);
+  }
+  .modal h3{margin:0;padding:16px 18px 0;font-size:15px;font-weight:700;letter-spacing:-.2px;}
+  .modal p{margin:8px 18px 0;font-size:12.5px;color:var(--muted-fg);line-height:1.65;}
+  .modal .modal-acts{display:flex;gap:8px;padding:16px 18px;justify-content:flex-end;}
+  .modal .modal-acts .btn{padding:8px 14px;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="emblem" viewBox="0 0 64 64" role="img" aria-label="오타쿠대학교 교표" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 3 L57 11 V32 C57 47 46 56 32 61 C18 56 7 47 7 32 V11 Z" fill="#f5f8fc"></path>
+      <path d="M32 8 L52 14.5 V32 C52 44 43 51.5 32 56 C21 51.5 12 44 12 32 V14.5 Z" fill="none" stroke="#008dda" stroke-width="1.6"></path>
+      <circle cx="27" cy="29" r="9" fill="none" stroke="#008dda" stroke-width="3"></circle>
+      <path d="M34 22 V31 C34 36 37.5 39 42 39 C46.5 39 50 36 50 31 V22" fill="none" stroke="#0b192c" stroke-width="3" stroke-linecap="round"></path>
+      <circle cx="32" cy="50" r="2" fill="#008dda"></circle>
+    </svg>
+    <div class="brand-text">
+      <strong>오타쿠대학교 학사정보시스템</strong>
+      <span>OTAKU UNIVERSITY · ACADEMIC INFORMATION SYSTEM</span>
+    </div>
+  </div>
+  <div class="userbox">
+    <span>학번 <b id="top-id">20260115</b></span>
+    <span>성명 <b id="top-name">라보멤</b></span>
+    <button type="button" onclick="toast('학사정보시스템 로그인 화면으로 돌아갑니다.')">로그아웃</button>
+  </div>
+</header>
+
+<div class="notice">
+  <span class="tag">학사공지</span>
+  <p>2027학년도 1학기 수강신청 기간은 <b>2027. 2. 3.(수) 09:00 ~ 2. 5.(금) 18:00</b>입니다. 수강신청은 <b>최대 21학점</b>까지 가능하며, 동일 시간대의 교과목은 신청할 수 없습니다. 매크로 사용 시 수강신청이 취소될 수 있습니다.</p>
+</div>
+
+<nav class="menu">
+  <a href="#" class="active">수강신청</a>
+  <a href="#" onclick="toast('수강신청 내역 조회 기간이 아닙니다.');return false;">수강신청 내역</a>
+  <a href="#" onclick="toast('2027학년도 1학기 학사일정은 학사공지에서 확인하실 수 있습니다.');return false;">학사일정</a>
+  <a href="#" onclick="toast('학업성적은 성적조회 기간에 확인하실 수 있습니다.');return false;">성적조회</a>
+  <a href="https://otaku-univ.vercel.app" target="_blank" rel="noopener">오타쿠대학교 홈페이지 ↗</a>
+</nav>
+
+<div class="wrap">
+  <div class="layout">
+
+    <!-- ── LEFT: 개설교과목 ── -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>개설교과목 목록 <span class="sub">2027학년도 1학기</span></h2>
+        <span class="sub" id="count-label">총 0개</span>
+      </div>
+
+      <div class="filters">
+        <div class="row">
+          <input type="text" id="search" placeholder="교과목명 또는 담당교수 검색" oninput="renderCatalog()">
+          <select id="faculty-select" onchange="renderCatalog()">
+            <option value="전체">전체 단과대학</option>
+            <option value="음성합성엔진대학">음성합성엔진대학</option>
+            <option value="애니메이션대학">애니메이션대학</option>
+            <option value="게임대학">게임대학</option>
+            <option value="서브컬쳐굿즈대학">서브컬쳐굿즈대학</option>
+            <option value="기타">직접 입력 과목</option>
+          </select>
+        </div>
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-f="전체">전체</button>
+          <button class="tab" data-f="음성합성엔진대학">음성합성엔진대학</button>
+          <button class="tab" data-f="애니메이션대학">애니메이션대학</button>
+          <button class="tab" data-f="게임대학">게임대학</button>
+          <button class="tab" data-f="서브컬쳐굿즈대학">서브컬쳐굿즈대학</button>
+          <button class="tab" data-f="기타">직접 입력</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data">
+          <colgroup>
+            <col style="width:82px">
+            <col style="width:auto">
+            <col style="width:40px">
+            <col style="width:68px">
+            <col style="width:38px">
+            <col style="width:92px">
+            <col style="width:128px">
+            <col style="width:42px">
+            <col style="width:42px">
+            <col style="width:74px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>교과목코드</th>
+              <th>교과목명</th>
+              <th style="text-align:center">분반</th>
+              <th>이수구분</th>
+              <th style="text-align:right">학점</th>
+              <th>담당교수</th>
+              <th>강의시간</th>
+              <th style="text-align:right">정원</th>
+              <th style="text-align:right">잔여</th>
+              <th style="text-align:center">신청</th>
+            </tr>
+          </thead>
+          <tbody id="course-body"></tbody>
+        </table>
+      </div>
+
+      <div class="table-foot">
+        <span id="foot-note">표시 과목 : 0개 / 전체 0개</span>
+        <span>※ 잔여석은 실시간으로 변동될 수 있습니다.</span>
+      </div>
+    </section>
+
+    <!-- ── RIGHT: 내역 + 시간표 ── -->
+    <div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>수강신청 내역</h2>
+          <span class="sub">강의 시간표 기준</span>
+        </div>
+
+        <div class="credit-sum">
+          <div class="big"><span id="credit-now">0</span><span> / 21 학점</span></div>
+          <div class="hint">신청 과목 <b id="enrolled-count">0</b>개</div>
+        </div>
+
+        <ul class="basket-list" id="basket"></ul>
+
+        <div class="basket-actions">
+          <button class="btn" onclick="autoFill()">랜덤 3과목 구성</button>
+          <button class="btn" onclick="resetAll()">신청 초기화</button>
+          <button class="btn primary grow" onclick="saveImage()">시간표 이미지 저장</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>학적 사항</h2>
+          <span class="sub">시간표와 함께 저장됩니다</span>
+        </div>
+        <div class="who">
+          <label>학과
+            <input type="text" id="input-major" value="보컬로이드학과" oninput="syncProfile()">
+          </label>
+          <label>학번
+            <input type="text" id="input-id" value="20260115" oninput="syncProfile()">
+          </label>
+          <label>성명
+            <input type="text" id="input-name" value="라보멤" oninput="syncProfile()">
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div id="capture">
+          <div class="tt-head">
+            <div>
+              <div class="t1">오타쿠대학교 수강시간표</div>
+              <div class="t2">2027학년도 제1학기 · OTAKU UNIVERSITY</div>
+            </div>
+            <div class="whoami">
+              <div>학과 <b id="display-major">보컬로이드학과</b></div>
+              <div>학번 <b id="display-id">20260115</b></div>
+              <div>성명 <b id="display-name">라보멤</b></div>
+            </div>
+          </div>
+          <table class="tt-table">
+            <thead>
+              <tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr>
+            </thead>
+            <tbody id="timetable-body"></tbody>
+          </table>
+          <div class="tt-foot">
+            <span>otaku.univ / 2027학년도 1학기 수강신청</span>
+            <span class="stamp">오타쿠대학교 학사정보시스템</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <div class="line"></div>
+  <b>오타쿠대학교 학사정보시스템</b> — Veritas in Otaku, 세상의 모든 덕질이 학문이 되는 곳<br>
+  본 화면은 오타쿠대학교 학생 여러분의 수강신청을 돕기 위한 자체 제작 페이지입니다. 정식 학사행정 문의는 오타쿠대학교 공식 계정(@otaku.univ)으로 연락해 주세요.
+</footer>
+
+<div id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="modal-title">수강신청</h3>
+    <p id="modal-text"></p>
+    <div class="modal-acts">
+      <button class="btn" onclick="closeModal()">취소</button>
+      <button class="btn primary" id="modal-ok" onclick="confirmModal()">신청</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ───────────── 개설 교과목 데이터 ───────────── */
+const COURSES = [
+  { code:'VSE201', section:'01', faculty:'음성합성엔진대학', name:'보컬로이드역사학개론', prof:'라보멤', div:'전공핵심', credits:3, cap:40, enrolled:37,
+    time:'화 13:00~14:00, 목 10:00~12:00', slots:[{d:'화',s:13,e:14},{d:'목',s:10,e:12}], bg:'#e6f4fb', fg:'#0b192c' },
+  { code:'VSE305', section:'01', faculty:'음성합성엔진대학', name:'MMD 고고학', prof:'라보멤', div:'전공심화', credits:3, cap:30, enrolled:29,
+    time:'수 13:00~16:00', slots:[{d:'수',s:13,e:16}], bg:'#e6f4fb', fg:'#0b192c' },
+  { code:'VSE212', section:'02', faculty:'음성합성엔진대학', name:'보컬로이드 노래의 이해', prof:'라보멤', div:'전공심화', credits:2, cap:45, enrolled:41,
+    time:'수 11:00~13:00', slots:[{d:'수',s:11,e:13}], bg:'#eef2f7', fg:'#0b192c' },
+  { code:'ANI320', section:'01', faculty:'애니메이션대학', name:'타임머신 제작 실습1', prof:'라보멤', div:'전공필수', credits:3, cap:24, enrolled:19,
+    time:'금 12:00~16:00', slots:[{d:'금',s:12,e:16}], bg:'#f4ecdc', fg:'#5b421a' },
+  { code:'GAM118', section:'01', faculty:'게임대학', name:'마이너 미연시 추천', prof:'언데드 발렌타인', div:'교양선택', credits:1, cap:60, enrolled:52,
+    time:'화 09:00~10:00', slots:[{d:'화',s:9,e:10}], bg:'#f6e6ee', fg:'#6b2145' },
+  { code:'GAM402', section:'01', faculty:'게임대학', name:'국내 최초 비주얼 노벨 미연시 게임 탐구', prof:'언데드 발렌타인', div:'전공심화', credits:2, cap:35, enrolled:31,
+    time:'금 17:00~18:00', slots:[{d:'금',s:17,e:18}], bg:'#f6e6ee', fg:'#6b2145' },
+  { code:'GDZ102', section:'01', faculty:'서브컬쳐굿즈대학', name:'피규어 구매 및 브랜드 분석 개론', prof:'피규로', div:'전공핵심', credits:3, cap:50, enrolled:48,
+    time:'월 10:00~13:00', slots:[{d:'월',s:10,e:13}], bg:'#eae6f7', fg:'#362061' },
+  { code:'GDZ210', section:'01', faculty:'서브컬쳐굿즈대학', name:'피규어 바리에이션의 이해', prof:'피규로', div:'전공심화', credits:3, cap:40, enrolled:26,
+    time:'목 14:00~17:00', slots:[{d:'목',s:14,e:17}], bg:'#eae6f7', fg:'#362061' },
+  { code:'GDZ305', section:'01', faculty:'서브컬쳐굿즈대학', name:'실전 피규어 컬렉팅과 장식학', prof:'피규로', div:'전공실습', credits:2, cap:20, enrolled:19,
+    time:'화 15:00~17:00', slots:[{d:'화',s:15,e:17}], bg:'#e8f0e9', fg:'#1f4a2c' }
+];
+
+const DAYS = ['월','화','수','목','금'];
+const START_H = 9, END_H = 18, MAX_CREDIT = 21;
+
+let enrolled = [];        // indices into COURSES
+let currentTab = '전체';
+let pendingIndex = null;  // 교과목 index awaiting confirm
+
+/* ───────────── 유틸 ───────────── */
+function $ (id){ return document.getElementById(id); }
+
+function toast(msg, isErr){
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.className = ''; }, 2600);
+}
+
+function overlaps(a, b){
+  return a.slots.some(sa => b.slots.some(sb => sa.d === sb.d && sa.s < sb.e && sb.s < sa.e));
+}
+
+function totalCredits(){
+  return enrolled.reduce((sum, i) => sum + COURSES[i].credits, 0);
+}
+
+/* ───────────── 교과목 목록 렌더 ───────────── */
+function renderCatalog(){
+  const q = ($('search').value || '').trim().toLowerCase();
+  const fac = $('faculty-select').value;
+  const body = $('course-body');
+  body.innerHTML = '';
+
+  let shown = 0;
+
+  COURSES.forEach((c, i) => {
+    if (currentTab !== '전체' && c.faculty !== currentTab) return;
+    if (fac !== '전체' && c.faculty !== fac) return;
+    if (q && !(c.name.toLowerCase().includes(q) || c.prof.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))) return;
+    shown++;
+
+    const taken = enrolled.includes(i);
+    const left = Math.max(c.cap - c.enrolled, 0);
+    const isFull = left === 0 && !taken;
+
+    const tr = document.createElement('tr');
+    if (taken) tr.className = 'is-taken';
+    tr.innerHTML = `
+      <td class="code">${c.code}-${c.section}</td>
+      <td class="cname">${c.name}<small>${c.faculty}</small></td>
+      <td data-label="분반">${c.section}</td>
+      <td data-label="이수구분"><span class="div-badge">${c.div}</span></td>
+      <td class="ceil" data-label="학점">${c.credits}</td>
+      <td data-label="담당교수">${c.prof}</td>
+      <td class="ctime" data-label="강의시간">${c.time}</td>
+      <td class="ceil" data-label="정원">${c.cap}</td>
+      <td class="ceil seat ${isFull ? 'full' : ''}" data-label="잔여석">${left}</td>
+      <td class="act">
+        <button class="btn-apply ${taken ? 'done' : (isFull ? 'dead' : '')}"
+                ${isFull ? 'disabled' : ''}
+                onclick="openApply(${i})">${taken ? '신청됨' : (isFull ? '정원초과' : '수강신청')}</button>
+      </td>`;
+    body.appendChild(tr);
+  });
+
+  if (shown === 0){
+    const tr = document.createElement('tr');
+    tr.className = 'empty-row';
+    tr.innerHTML = `<td colspan="10">조건에 맞는 교과목이 없습니다.</td>`;
+    body.appendChild(tr);
+  }
+
+  $('count-label').textContent = `총 ${shown}개`;
+  $('foot-note').textContent = `표시 과목 : ${shown}개 / 전체 ${COURSES.length}개`;
+}
+
+/* ───────────── 수강신청 ───────────── */
+function openApply(i){
+  const c = COURSES[i];
+  if (enrolled.includes(i)){ toast('이미 신청한 교과목입니다.', true); return; }
+
+  const conflict = enrolled.find(j => overlaps(c, COURSES[j]));
+  if (conflict){
+    toast(`강의시간이 중복됩니다. (${COURSES[conflict].name})`, true);
+    return;
+  }
+  if (totalCredits() + c.credits > MAX_CREDIT){
+    toast(`최대 신청 학점(${MAX_CREDIT}학점)을 초과했습니다.`, true);
+    return;
+  }
+  if (c.enrolled >= c.cap){
+    toast('정원이 초과되어 신청할 수 없습니다.', true);
+    return;
+  }
+
+  pendingIndex = i;
+  $('modal-title').textContent = '수강신청 확인';
+  $('modal-text').innerHTML =
+    `아래 교과목을 수강신청하시겠습니까?<br><br>
+     <b>${c.name}</b> (${c.code}-${c.section})<br>
+     ${c.prof} · ${c.credits}학점 · ${c.time}`;
+  $('overlay').classList.add('show');
+}
+
+function closeModal(){
+  pendingIndex = null;
+  $('overlay').classList.remove('show');
+}
+
+function confirmModal(){
+  if (pendingIndex === null) return;
+  const i = pendingIndex;
+  const c = COURSES[i];
+  enrolled.push(i);
+  c.enrolled = Math.min(c.enrolled + 1, c.cap);
+  closeModal();
+  refresh();
+  toast(`수강신청이 완료되었습니다. (${c.name})`);
+}
+
+function cancelApply(i){
+  const c = COURSES[i];
+  enrolled = enrolled.filter(x => x !== i);
+  c.enrolled = Math.max(c.enrolled - 1, 0);
+  refresh();
+  toast(`수강신청이 취소되었습니다. (${c.name})`);
+}
+
+/* ───────────── 자동 구성 / 초기화 ───────────── */
+function autoFill(){
+  const pool = COURSES.map((_, i) => i).filter(i => COURSES[i].enrolled < COURSES[i].cap);
+  // 셔플
+  for (let i = pool.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  enrolled = [];
+  let credits = 0;
+  for (const i of pool){
+    if (enrolled.length >= 3) break;
+    const c = COURSES[i];
+    if (credits + c.credits > MAX_CREDIT) continue;
+    if (enrolled.some(j => overlaps(c, COURSES[j]))) continue;
+    enrolled.push(i);
+    credits += c.credits;
+  }
+  refresh();
+  toast(`시간표가 겹치지 않는 3과목을 자동으로 구성했습니다.`);
+}
+
+function resetAll(){
+  enrolled.forEach(i => { COURSES[i].enrolled = Math.max(COURSES[i].enrolled - 1, 0); });
+  enrolled = [];
+  refresh();
+  toast('수강신청 내역이 초기화되었습니다.');
+}
+
+/* ───────────── 수강신청 내역 ───────────── */
+function renderBasket(){
+  const ul = $('basket');
+  ul.innerHTML = '';
+  if (enrolled.length === 0){
+    ul.innerHTML = `<li class="basket-empty">신청한 교과목이 없습니다.</li>`;
+  } else {
+    enrolled.forEach(i => {
+      const c = COURSES[i];
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <div>
+          <div class="bn">${c.name}</div>
+          <div class="bm">${c.code}-${c.section} · ${c.prof} · ${c.credits}학점 · ${c.time}</div>
+        </div>
+        <button onclick="cancelApply(${i})">취소</button>`;
+      ul.appendChild(li);
+    });
+  }
+  $('credit-now').textContent = totalCredits();
+  $('enrolled-count').textContent = enrolled.length;
+}
+
+/* ───────────── 시간표 ───────────── */
+function renderTimetable(){
+  const tbody = $('timetable-body');
+  tbody.innerHTML = '';
+
+  // (day, hour) -> {course, span}
+  const map = {};
+  enrolled.forEach(i => {
+    const c = COURSES[i];
+    c.slots.forEach(sl => {
+      for (let h = sl.s; h < sl.e; h++){
+        map[sl.d + h] = { c, first: h === sl.s, span: sl.e - sl.s };
+      }
+    });
+  });
+
+  for (let h = START_H; h < END_H; h++){
+    const tr = document.createElement('tr');
+    const tdTime = document.createElement('td');
+    tdTime.className = 'time';
+    tdTime.textContent = String(h).padStart(2,'0') + ':00';
+    tr.appendChild(tdTime);
+
+    DAYS.forEach(d => {
+      const cell = map[d + h];
+      if (!cell){
+        const td = document.createElement('td');
+        tr.appendChild(td);
+      } else if (cell.first){
+        const td = document.createElement('td');
+        td.rowSpan = cell.span;
+        td.className = 'tt-cell';
+        const div = document.createElement('div');
+        div.className = 'block' + (cell.span === 1 ? ' short' : '');
+        div.style.background = cell.c.bg;
+        div.style.color = cell.c.fg;
+        div.title = `${cell.c.name} · ${cell.c.prof}`;
+        div.innerHTML = `<b>${cell.c.name}</b><span>${cell.c.prof} · ${cell.c.code}</span>`;
+        td.appendChild(div);
+        tr.appendChild(td);
+      }
+      // else: covered by rowspan, skip
+    });
+
+    tbody.appendChild(tr);
+  }
+}
+
+function refresh(){
+  renderCatalog();
+  renderBasket();
+  renderTimetable();
+}
+
+function syncProfile(){
+  $('display-major').textContent = $('input-major').value || '—';
+  $('display-id').textContent = $('input-id').value || '—';
+  $('display-name').textContent = $('input-name').value || '—';
+  $('top-id').textContent = $('input-id').value || '—';
+  $('top-name').textContent = $('input-name').value || '—';
+}
+
+/* ───────────── 이미지 저장 ───────────── */
+function saveImage(){
+  const area = $('capture');
+  if (typeof html2canvas !== 'function'){ toast('이미지 저장 기능을 불러오지 못했습니다.', true); return; }
+  html2canvas(area, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = '오타쿠대학교_수강시간표_2027-1학기.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    toast('수강시간표가 이미지로 저장되었습니다.');
+  }).catch(() => toast('이미지 저장에 실패했습니다.', true));
+}
+
+/* ───────────── 초기화 ───────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('#tabs .tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#tabs .tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTab = btn.dataset.f;
+      $('faculty-select').value = currentTab;
+      renderCatalog();
+    });
+  });
+
+  $('faculty-select').addEventListener('change', () => {
+    currentTab = $('faculty-select').value;
+    document.querySelectorAll('#tabs .tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.f === currentTab);
+    });
+  });
+
+  $('overlay').addEventListener('click', e => { if (e.target === $('overlay')) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  syncProfile();
+  refresh();
+});
+</script>
+</body>
+</html>
